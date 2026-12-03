@@ -158,3 +158,8 @@ setup. Đưa audio cho pipeline dạng `{"raw": np_array_mono, "sampling_rate": 
 
 - **Triệu chứng:** viết `"\\r"` hay `"\\x1b"` trong heredoc `py - <<'EOF'` để ghi chuỗi chữ `\r` vào file, nhưng file nhận ký tự CR/ESC thật; code C# hỏng (`CS1010 Newline in constant`), Markdown dính ký tự điều khiển vô hình.
 - **Cách làm:** dựng backslash bằng `chr(92)` (CR = `chr(13)`, ESC = `chr(27)`), hoặc sửa bằng tool Edit/Write. Xong thì kiểm bằng `od -c` hay `grep -c` chuỗi chữ cần có.
+
+## Sửa file CRLF bằng `read_text`/`write_text`: chuỗi tìm có `\r\n` không bao giờ khớp
+
+- `Path.read_text()` / `open(..., 'r')` mặc định bật universal newline: `\r\n` trong file đọc vào thành `\n`. Tìm chuỗi chứa `\r\n` thì `replace` không khớp, script không báo lỗi, file giữ nguyên (2026-11-28). Còn `write_text` trên Windows lại đổi `\n` thành `\r\n`.
+- Cách làm: đọc/ghi bằng `read_bytes().decode('utf-8')` / `write_bytes(...)` (hoặc `open(..., newline='')`), đổi `\n` của chuỗi tìm sang kiểu xuống dòng của file, và `assert old in s` trước mỗi `replace` để lần không khớp ném lỗi ngay.

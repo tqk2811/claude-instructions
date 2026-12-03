@@ -1239,3 +1239,18 @@ Ví dụ dính bẫy: gán `StartupUri = null` trong `OnStartup` để chặn t�
 - macOS chỉ có sẵn `127.0.0.1` trên loopback: bind `127.0.0.2` lỗi `Can't assign requested address` mỗi lần chạy, nên bỏ qua riêng phần cần địa chỉ đó (`Assert.SkipWhen(OperatingSystem.IsMacOS(), ...)`).
 - Mức chặn chống treo phải rộng (30 giây): `Task.Delay`/`Thread.Sleep` vài ms trên runner macOS có thể dài gấp nhiều lần, nên vòng lặp nhiều bước vượt mức chặn 5 giây dù không treo.
 - Test đọc gói từ hàng đợi có chủ đích bỏ gói, hoặc dùng test double bị nhiều luồng gọi, phải tính đường đua: giãn nhịp theo số gói đã thật sự đi, dùng collection đồng thời. Mỗi run CI có thể chỉ lộ một test, nên thống kê `[FAIL]` qua nhiều run trước khi kết luận đã hết.
+
+## .NET 10 SDK + xUnit v3: `dotnet test` báo "Testing with VSTest target is no longer supported by Microsoft.Testing.Platform" (2026-11-28)
+
+- Triệu chứng: project test dùng `xunit.v3` (kéo theo Microsoft.Testing.Platform), chạy `dotnet test` trên SDK 10 thì lỗi ngay ở bước build target, không chạy test nào.
+- Cách sửa: thêm `global.json` cạnh solution với `{"test": {"runner": "Microsoft.Testing.Platform"}}`, bỏ `Microsoft.NET.Test.Sdk` + `xunit.runner.visualstudio`, giữ `OutputType=Exe`. Sau đó cú pháp đổi: `dotnet test --solution X.slnx` / `dotnet test --project <csproj>`, lọc test bằng `-- --filter-method "*Ten*"`.
+
+## Chụp ảnh cửa sổ: kiểm bằng ẢNH THẬT trước khi tin toạ độ (2026-11-28)
+
+- Thư viện chụp cửa sổ native có thể trả ảnh đúng KÍCH THƯỚC vùng client nhưng nội dung vẽ từ góc ngoài cửa sổ (có thanh tiêu đề), nên phần phải/dưới của client bị cắt và click quy đổi từ ảnh lệch đúng bằng độ dày viền (vd 11,45 px). Kích thước khớp nên kiểm "size ảnh == size client" không bắt được.
+- Cách bắt: test tích hợp dựng một form WinForms tô ô màu ở vị trí biết trước, chụp, tìm ô màu trên ảnh rồi click vào tâm, khẳng định form nhận `MouseDown` đúng toạ độ client. Lưu ảnh ra file và xem bằng mắt khi lệch.
+- Tiến trình tự động hoá nên bật DPI aware (`Application.SetHighDpiMode(PerMonitorV2)` hoặc manifest), nếu không `GetClientRect` trả số đã scale còn ảnh chụp là pixel thật.
+
+## `record` không được có member tên `Clone` (CS8859)
+
+- Viết `public VariableDefinition Clone()` trong một `record` ⇒ lỗi `CS8859: Members named 'Clone' are disallowed in records` (compiler tự sinh `<Clone>$` cho `with`). Class thường thì được. Cần bản sao sâu cho record thì đặt tên khác (`DeepCopy()`), thân dùng `this with { Prop = Prop?.DeepClone() }`.
