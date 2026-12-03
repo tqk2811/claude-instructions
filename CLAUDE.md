@@ -65,7 +65,7 @@ Gặp đúng tình huống thì đọc file tương ứng TRƯỚC khi làm. M�
 ## Git & commit (chi tiết ở `git.md`, `review.md`, `testing.md`)
 
 - `Quy tắc branch & commit theo từng bước`: việc sẽ đẻ ra từ 2 thay đổi trở lên thì NGAY TỪ ĐẦU tạo branch mới, làm xong việc nào build/test/commit việc đó. Được tự commit và push nhánh phụ; commit/push/merge vào `main`/`master` phải có yêu cầu rõ ràng. Repo `~/.claude` thì commit thẳng `master` nhưng mỗi lần commit/push đều cần user yêu cầu.
-- `Quy tắc worktree cho sửa lớn`: việc sửa lớn (nhiều bước/commit, giao agent code, chạy test dài) LUÔN làm trong git worktree riêng (nhánh mới từ `main`/`master`, đặt cạnh repo), KHÔNG checkout nhánh phụ ở workspace chính; workspace chính giữ ở `main`/`master` để user làm việc khác song song. Merge xong thì xoá worktree và nhánh.
+- `Quy tắc worktree cho sửa lớn`: việc sửa lớn (nhiều bước/commit, giao agent code, chạy test dài) LUÔN làm trong git worktree riêng (nhánh mới từ `main`/`master`, đặt trong thư mục clone tạm ghi ở `~/.claude/local.md`, dạng `<gốc clone>\<tên repo>\<tên branch>`, KHÔNG đặt cạnh repo), KHÔNG checkout nhánh phụ ở workspace chính; workspace chính giữ ở `main`/`master` để user làm việc khác song song. Merge xong thì xoá worktree và nhánh.
   - **Why**: (2026-11-30) đợt sửa lớn chạy trên nhánh ngay tại workspace chính nhiều giờ khiến user kẹt, không làm được việc gì khác ở đó.
 - `Quy tắc review & phản biện`: chỉ đợt sửa PHỨC TẠP mới cần **một** lượt subagent review (READ-ONLY) trước commit; tiêu chí và cách làm ở `review.md`. Review là TỰ GIÁC: tự đánh giá thấy cần thì giao review luôn, KHÔNG hỏi user có chạy không. Bỏ qua review thì nói rõ và vì sao.
   - **Why**: (2026-11-27) user nói review là tự giác, hỏi lại chỉ tốn một lượt chờ.
