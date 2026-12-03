@@ -8,6 +8,9 @@ nói chuyện với web, web gọi API). Đây là cơ chế chuẩn cho các pr
 lớn cơ chế dưới đây — dùng nó thay vì tự viết, đọc `README-vi.md` của hai gói để biết API đúng. File này mô tả cơ chế
 chung.
 
+- **Tham chiếu bằng `PackageReference` từ NuGet** (version đặt ở `Directory.Packages.props`), KHÔNG vendor source của toolkit vào repo (submodule `libs/`, `ProjectReference` tới source). Gói NuGet còn thiếu tính năng thì phát hành bản mới cho toolkit rồi nâng version, không quay lại submodule.
+  - **Why**: (2026-12-03) project từng giữ toolkit dạng submodule vì NuGet lúc đó chỉ có 1.1.0; khi 2.0.0 lên NuGet thì submodule chỉ còn là gánh nặng (`git submodule update --init`, lệch version `TqkLibrary.Http` gây NU1605).
+
 ## Tóm tắt
 
 - KHÔNG có access token, refresh token, JWT giữa Web và API. Chỉ một credential: **session token mờ**

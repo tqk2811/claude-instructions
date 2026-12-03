@@ -417,6 +417,8 @@ public sealed class ProductController : ControllerBase, INodeProductController
 
 ### 4.7 Client typed (`<P>.Integration.Api`) — dùng `TqkLibrary.Asp.ToolKit.Integration` + `TqkLibrary.Http` (NuGet public)
 
+Dùng `PackageReference` tới gói NuGet, KHÔNG submodule/`ProjectReference` tới source toolkit (xem `asp-auth-session.md`).
+
 ```csharp
 public interface INodeApi : IBaseAddress
 {
