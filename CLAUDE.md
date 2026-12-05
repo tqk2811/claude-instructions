@@ -70,6 +70,10 @@ Gặp đúng tình huống thì đọc file tương ứng TRƯỚC khi làm. M�
 - `Quy tắc review & phản biện`: chỉ đợt sửa PHỨC TẠP mới cần **một** lượt subagent review (READ-ONLY) trước commit; tiêu chí và cách làm ở `review.md`. Review là TỰ GIÁC: tự đánh giá thấy cần thì giao review luôn, KHÔNG hỏi user có chạy không. Bỏ qua review thì nói rõ và vì sao.
   - **Why**: (2026-11-27) user nói review là tự giác, hỏi lại chỉ tốn một lượt chờ.
 - `Quy tắc test hồi quy`: workspace đã có bộ test thì mọi lần sửa lỗi kèm test chặn lỗi cũ, phải chứng minh test từng đỏ trên code lỗi; chi tiết ở `testing.md`.
+- `Quy tắc merge fast-forward` (ghi ngay ở đây vì hay bị quên khi chưa đọc `git.md`): trước mỗi lần merge nhánh phụ vào nhánh chính, kiểm `git merge-base --is-ancestor <nhánh chính> <nhánh phụ>`; đúng thì BẮT BUỘC `git merge --ff-only`, CẤM `--no-ff` hay `-m "Merge branch ..."`. Chỉ merge thường khi nhánh chính đã có commit mới. Merge xong kiểm `git log -1`: HEAD phải đúng commit cuối của nhánh phụ.
+  - **Why**: (2026-12-05) sau compact không đọc lại `git.md`, cả 3 lần merge trong một phiên đều dùng `--no-ff` sinh merge commit rỗng và đã push lên `master`.
+- `Quy tắc kiểm trước commit`: kiểm line ending (`git diff --cached --stat` so với `--ignore-cr-at-eol`) là lệnh RIÊNG, đọc kết quả rồi mới `git commit` ở lệnh sau; KHÔNG nối chung chuỗi `&&` với `git commit`/`git merge`/`git push`.
+- **Sau compact, trước thao tác git ĐẦU TIÊN phải đọc lại `git.md`**, kể cả khi bản tóm tắt đã ghi sẵn bước "commit, merge, push": bản tóm tắt chỉ nói việc cần làm, không mang theo luật làm thế nào.
 - `Quy tắc line ending`: **dùng CRLF**.
   - File mới ghi CRLF. File đã có thì giữ kiểu sẵn có: dòng không đổi giữ nguyên, dòng thêm/sửa theo kiểu đa số của file (đối chiếu `git show HEAD:<path>`), KHÔNG ép cả file sang kiểu khác.
   - **Ngoại lệ chỉ dùng LF**, kể cả file mới: `*.sh`, `*.bash`, file có shebang `#!`, `Dockerfile`, `docker-entrypoint`, file `systemd`/`cron`, `Makefile`. Repo có `.gitattributes` quy định khác thì theo `.gitattributes`.
