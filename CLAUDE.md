@@ -83,6 +83,12 @@ Gặp đúng tình huống thì đọc file tương ứng TRƯỚC khi làm. M�
 
 - Luôn chủ động lưu vào memory local của project NGAY khi có tiến triển/quyết định/việc dở, KHÔNG đợi cuối phiên. Tách file kiến thức `<chủ-đề>.md` và file tiến độ `progress-<chủ-đề>.md`; **việc xong thì xoá file tiến độ và dòng của nó trong `MEMORY.md` ngay**; ghi vào memory của đúng repo đã sửa. Chi tiết ở `memory.md`.
 - `Quy tắc Backlog`: việc còn treo/nên làm của project ghi vào backlog trong `docs/` của chính repo đó (mỗi repo, kể cả submodule, một backlog riêng), tiêu đề mở đầu `[Cao]`/`[Vừa]`/`[Thấp]`; xử lý xong thì xoá mục trong cùng commit. Chi tiết ở `backlog.md`.
+- `Quy tắc tài liệu thiết kế`: project đủ lớn, nghiệp vụ chồng chéo (nhiều luồng cùng đụng một dữ liệu/quy tắc, vd tiền, trạng thái đơn, quyền) thì luật nghiệp vụ ĐÃ CHỐT với user ghi trong `docs/designs/`, mỗi nhóm nghiệp vụ một file `<Nhóm>Rules-vi.md` (vd `AccountRules-vi.md`, `PaymentRules-vi.md`). Project nhỏ thì không cần.
+  - Đầu file: một dòng "Nơi DUY NHẤT ghi luật nghiệp vụ về <nhóm>: <phạm vi>", người đọc; link sang tài liệu liên quan (sơ đồ database, guide luồng màn hình, file luật nhóm khác) thay vì chép lại; câu "Code thắng tài liệu: thấy lệch thì sửa tài liệu theo code hoặc ghi backlog".
+  - Thân: chia mục theo chủ đề, dùng bảng cho tập khái niệm/trạng thái; mỗi luật ghi gọn kèm "(user chốt YYYY-MM-DD)" và link code thực thi `path#Lxx`; lý do khi không hiển nhiên. Cuối file có mục "Câu hỏi còn mở".
+  - Thiết kế lớn đang bàn (nhiều phương án, chưa code xong) thì file riêng `<ChủĐề>Design-vi.md` cùng thư mục, mở đầu bằng mục "Tóm tắt quyết định (đã chốt <ngày>)"; code xong thì đưa luật đã chốt sang file `Rules` của nhóm.
+  - Chốt luật mới hoặc đổi luật cũ thì cập nhật file nhóm trong cùng commit với code. Trước khi sửa code thuộc một nhóm thì đọc file nhóm đó; việc định làm trái luật đã chốt thì HỎI user.
+  - **Why**: (2026-12-09) quyết định nghiệp vụ nằm rải rác trong chat/commit/backlog, sửa chỗ này dễ phá luật đã chốt ở chỗ khác.
 - `Quy tắc experience`: bài học chung nằm ở `~/.claude/Experiences/*.md`.
   - **Đọc (BẮT BUỘC)**: trước lệnh hoặc lượt sửa ĐẦU TIÊN trong phiên dùng tới một ngôn ngữ, shell, công cụ, định dạng hay thư viện, đọc file experience khớp với nó, kể cả thứ không được gọi là "ngôn ngữ lập trình" (Mermaid, CSS, sqlcmd…) và việc trông rất nhỏ. Mỗi phiên đọc một lần; sau compact thì đọc lại. Không chắc thì `ls ~/.claude/Experiences/*.md`. Bảng tra:
     - `Experiences/Bash.md`: dùng Bash tool, viết script sh, `sed`, heredoc.
