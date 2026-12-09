@@ -63,17 +63,16 @@ Cây tầng của MỘT ứng dụng (đọc từ dưới lên = từ không ph�
 | `<P>.Database.<Provider>` (`PostgreSql`, `SqlServer`) | `EF/<Name>DbContext.cs`, `EF/<Name>DbContextFactory.cs`, `Configurations/*Configuration.cs`, `Migrations/`, `EF/<Provider>SchemaInitializer.cs`, `Extensions/<Name>DataSeeder.cs`, `efdesign.json` | Entities, EF + provider, Configuration.Json (design-time) | Services, Repositories |
 | `<P>.Repositories.Abstractions` | `Interfaces/I*Repository.cs`, `Models/` (kiểu nội bộ không được lọt ra API, xem 4.3) | ViewModels, Shared | **Entities** (Dbo không có mặt trong chữ ký), **KHÔNG EF**, không `IQueryable`/`DbSet` trong chữ ký |
 | `<P>.Repositories` | `*Repository.cs` cài đặt EF, `Mappings/<X>Mapping.cs` (Dbo ↔ RecordVM), helper truy vấn dùng chung (`DocumentPurge`) | Repositories.Abstractions, Database.<Provider> (qua đó thấy Entities) | Services |
-| `<P>.Services.Abstractions` | interface dùng XUYÊN feature + model/enum của chúng (`ITokenService`, `IChatTool`, `DocumentIngestRequest`) | ViewModels, Shared | Repositories, Database.<Provider>, **Entities** |
-| `<P>.Services.Common` | đáy cây service: luật nghiệp vụ dùng chung (`Rules/`), lỗi (`Common/Errors/`), helper, client Central | Services.Abstractions, Repositories.Abstractions, Integration.* | **KHÔNG tham chiếu ngược feature nào**, **Entities** |
-| `<P>.Services.<Feature>` | một project mỗi nhóm nghiệp vụ (Auth, Product, Documents, Chat…) | Services.Common, Services.Abstractions, Repositories.Abstractions, ViewModels, Shared | **`<P>.Repositories`, `<P>.Database.<Provider>`, `<P>.Database.Entities`** (DbContext và Dbo không tồn tại ở đây để dùng nhầm) |
-| `<P>.Services` (facade) | `AppServiceCollectionExtensions.AddApplicationServices()` gom mọi feature | mọi Services.<Feature> | — |
-| `<P>.BackgroundServices` | MỌI hosted service (`BackgroundService`/`IHostedService`) của tiến trình Api, kể cả tiện ích chỉ-Debug; file phẳng ở gốc project, namespace = tên project. **Không có** `Add…Services()` ở đây — host tự gọi `AddHostedService<>` (xem 4.5) | Services (facade — qua đó thấy luôn `Repositories.Abstractions`), `Microsoft.Extensions.Hosting.Abstractions` | `<P>.Repositories` (bản EF), Database.<Provider>, host Api |
+| `<P>.Services` (gốc, phần chung) | hợp đồng và phần dùng chung của mọi khu vực, chia thư mục theo feature rồi theo kind: interface dùng xuyên khu vực (`Messaging/Interfaces/IOutboxService`), model/enum của chúng, luật nghiệp vụ dùng chung (`<Feature>/Helpers/*Rules`), lỗi (`Common/`), helper, client Central. Namespace `<P>.Services.<Feature>[.<Kind>]` | ViewModels, Shared, Repositories.Abstractions, Integration.* | **KHÔNG tham chiếu project Implements nào**, **Entities** |
+| `<P>.Services.Implements.<Area>` | một project mỗi khu vực nghiệp vụ (Accounts, Members, Events…), chứa class cài đặt + interface chỉ khu vực đó dùng; `Add<Area>Services()`. Namespace `<P>.Services.Implements.<Area>.<Feature>[.<Kind>]` | CHỈ `<P>.Services` (gốc) + Repositories.Abstractions, ViewModels, Shared; **không tham chiếu Implements khác** (cần gọi chéo thì đưa interface lên gốc) | **`<P>.Repositories`, `<P>.Database.<Provider>`, `<P>.Database.Entities`** (DbContext và Dbo không tồn tại ở đây để dùng nhầm) |
+| `<P>.Services.Implements` (facade) | `AppServiceCollectionExtensions.AddApplicationServices()` gọi mọi `Add<Area>Services()` | mọi Services.Implements.<Area> | — |
+| `<P>.BackgroundServices` | MỌI hosted service (`BackgroundService`/`IHostedService`) của tiến trình Api, kể cả tiện ích chỉ-Debug; file phẳng ở gốc project, namespace = tên project. **Không có** `Add…Services()` ở đây — host tự gọi `AddHostedService<>` (xem 4.5) | Services.Implements (facade — qua đó thấy luôn `Repositories.Abstractions`), `Microsoft.Extensions.Hosting.Abstractions` | `<P>.Repositories` (bản EF), Database.<Provider>, host Api |
 | `<P>.Integration.Api` | client typed của chính API này: `Interfaces/I<App>Api.cs`, `Interfaces/I<Group>Controller.cs`, `Implements/<App>ApiImplement*.cs`, `Extensions/ServiceCollectionExtensions.cs` | ViewModels, Shared, Integration.Core | Services, Entities |
 | `<P>.Api` (host) | `Controllers/`, `Middleware/`, `Extensions/` (DI), `Infrastructure/`, `Program.cs` | Services, **BackgroundServices**, **Repositories** (bản EF, để đăng ký DI), Integration.Api (controller implement interface), Api.Core | — |
 | `<P>.Web` (host Razor Pages) | `Pages/`, `Infrastructure/`, `wwwroot/` | **CHỈ** Integration.Api + ViewModels + Shared + Database.Enums (+ Resources) | **Services, Repositories, Database.<Provider>, Database.Entities** — Web không đụng database (`Database.Enums` là ngoại lệ: chỉ là định nghĩa enum) |
 | `<P>.Resources` | i18n: `Resources/<Group>Resource.cs` + `.vi.json`/`.en.json`, `ILocalizerService`, `JsonLocalizerWarmup`, `<P>Cultures` | Askmethat.Aspnet.JsonLocalizer | — |
 | `<P>.Api.Core` / `<P>.Integration.Core` / `<P>.Auth.Core` (shared) | filter/model binder/`ApiErrorException`; `<P>ApiBase` + bóc vỏ `ApiResponse`; mail/TOTP/thiết bị | Shared; `FrameworkReference Microsoft.AspNetCore.App` (KHÔNG Sdk.Web) | — |
-| `tests/<P>.Testing` | fake dùng chung: `Fakes/InMemory<App>Db.cs`, `Fakes/Repositories/InMemory*Repository.cs`, `Fakes/Services/Fake*.cs` | Repositories.Abstractions, Services (facade), Entities (fake giữ hàng dạng Dbo bên trong và map ra RecordVM y như bản thật, chép nguồn `Mappings/` của Repositories vào) | **`<P>.Repositories`, EF** (fake THAY THẾ tầng đó) |
+| `tests/<P>.Testing` | fake dùng chung: `Fakes/InMemory<App>Db.cs`, `Fakes/Repositories/InMemory*Repository.cs`, `Fakes/Services/Fake*.cs` | Repositories.Abstractions, Services.Implements (facade), Entities (fake giữ hàng dạng Dbo bên trong và map ra RecordVM y như bản thật, chép nguồn `Mappings/` của Repositories vào) | **`<P>.Repositories`, EF** (fake THAY THẾ tầng đó) |
 | `tests/<P>.Tests` | xunit, thư mục theo tầng (`Services/Db`, `Services/Ai`, `Database`, `Web`, `Tools/<Feature>`) | Testing, Services, BackgroundServices, Repositories, Web | — |
 
 **BẮT BUỘC, không có ngoại lệ cho project mới:** tầng dữ liệu phải tách đủ bốn project
@@ -81,13 +80,14 @@ Cây tầng của MỘT ứng dụng (đọc từ dưới lên = từ không ph�
 project `<P>.DataBase` (entity + DbContext + migration chung) và service cầm thẳng `DbContext`
 (các repo cũ) **không được dùng nữa**. Lý do: service thấy `DbContext`
 là sớm muộn có người viết LINQ trong service, test phải có database thật, và đổi provider phải sửa
-cả cây; tách ra thì `Services.<Feature>` biên dịch được mà không có EF trong tầm tay, và test chạy
+cả cây; tách ra thì `Services.Implements.<Area>` biên dịch được mà không có EF trong tầm tay, và test chạy
 bằng repository giả trong bộ nhớ. Gặp project cũ theo khuôn cũ: xem mục "Khi nào phải đọc" ở đầu file —
 hỏi người dùng trước khi refactor.
 
 Hai cái tên nhìn giống nhau mà nghĩa khác nhau, đừng lẫn:
-- `Services.Abstractions` = interface mà **nhiều feature** hoặc host cùng gọi. Interface chỉ feature
-  đó dùng thì nằm trong `Services.<Feature>/<Feature>/Interfaces/`.
+- `<P>.Services` (gốc) = interface mà **nhiều khu vực** hoặc host cùng gọi; tên namespace KHÔNG có `Implements`. Interface chỉ
+  một khu vực dùng thì nằm trong `Services.Implements.<Area>/<Feature>/Interfaces/`. Tách hai tầng tên (`Services.<Feature>`
+  vs `Services.Implements.<Area>`) để namespace phần chung và phần cài đặt không trùng nhau giữa hai assembly.
 - `Repositories.Abstractions` = **mọi** interface repository, không có ngoại lệ (feature nào cũng cần).
 
 ---
@@ -276,20 +276,32 @@ public sealed class ProductRepository : IProductRepository
 - Đăng ký DI: `services.AddScoped<IProductRepository, ProductRepository>()` ở host, trong
   `<App>ServiceCollectionExtensions.Add<App>Services(configuration)` cùng chỗ `AddDbContext`.
 
-### 4.4 Service (`Services.<Feature>`)
+### 4.4 Service (`Services.Implements.<Area>`)
 
 ```
-MyApp.Node.Services.Product/
-├── AssemblyMarker.cs                    # public sealed class ProductAssemblyMarker; — mốc quét validator
-├── ServiceCollectionExtensions.cs       # public static IServiceCollection AddProductServices(this IServiceCollection)
+MyApp.Node.Services.Implements.Sales/   # một khu vực, gồm nhiều feature
+├── AssemblyMarker.cs                    # public sealed class SalesAssemblyMarker; — mốc quét validator
+├── ServiceCollectionExtensions.cs       # public static IServiceCollection AddSalesServices(this IServiceCollection)
 └── Product/
     ├── ProductService.cs
     ├── PersonalProductService.cs
     ├── Interfaces/IProductService.cs  # interface chỉ feature này dùng
     ├── Commands/CreateProductCommand.cs   # record + AbstractValidator<T> (FluentValidation)
-    ├── Models/…                         # kiểu trả về riêng của feature (nếu có)
+    ├── Models/…                         # dữ liệu nội bộ của feature (kết quả giữa service); dữ liệu qua API ở ViewModels
+    ├── Options/…                        # *Options bind từ config
+    ├── Helpers/…                        # static class: hàm thuần, *Rules, extension method
+    ├── Enums/…
     └── Validators/…                     # hoặc để validator cạnh command
 ```
+
+- Thư mục con theo kind (`Interfaces/`, `Models/`, `Options/`, `Helpers/`, `Enums/`) là sub-namespace thật và
+  tạo cả khi chỉ có 1 file; luật chi tiết ở `~/.claude/csharp.md` mục "Quy ước tổ chức namespace theo C# type".
+- **Một project `<P>.Services` chứa cả cài đặt của mọi feature là khuôn cũ**: đề xuất tách thành `<P>.Services` (gốc,
+  phần chung) + `<P>.Services.Implements.<Area>` + facade theo bảng mục 2. Trước khi tách, khảo sát đồ thị phụ thuộc
+  giữa các thư mục feature (gom feature dính nhau vào cùng khu vực, tìm vòng và gỡ bằng cách đưa interface/model/rule
+  dùng chéo lên project gốc, đổi chỗ dùng thẳng class cụ thể của khu vực khác sang interface), trình phương án cho
+  user duyệt rồi mới làm. Mỗi project Implements có `Add<Area>Services()`; facade `AddApplicationServices()` gọi tất cả.
+  - **Why**: (2026-12-09) project service một khối ~300 file ở repo cũ khó quản lý; user muốn tách theo tính năng.
 
 - `sealed class XService : IXService`, mọi phụ thuộc qua constructor, field `private readonly _camelCase`.
 - Input: `Command` (record `required`/`init` + validator) cho lệnh ghi; VM request dùng thẳng được khi
@@ -300,7 +312,7 @@ MyApp.Node.Services.Product/
   làm được" là câu trả lời bình thường; (b) ném `ServiceException.NotFound/Conflict/BadRequest(code, message)`
   (mang sẵn `StatusCode` + `Code`) cho nhánh hiếm. Service **không** tham chiếu `Api.Core` nên không ném
   `ApiErrorException`; middleware của host dịch `ServiceException` → HTTP.
-- Kiểm QUYỀN không nằm trong service nghiệp vụ mà ở `Rules/<X>AccessService` (Services.Common) và được
+- Kiểm QUYỀN không nằm trong service nghiệp vụ mà ở `Rules/<X>AccessService` (project gốc `<P>.Services`) và được
   controller gọi trước; service nhận `userId`/`roles` như tham số, doc comment ghi rõ "KHÔNG kiểm quyền ở đây".
 - `Quy tắc cập nhật & xoá trường`: service có MỘT khuôn cho mọi nơi gọi (controller web, API, MCP/agent…),
   không có tham số hay nhánh riêng theo nơi gọi:
@@ -352,7 +364,7 @@ public static class AppServiceCollectionExtensions
 - Test `ServiceRegistrationTests` (xunit) so `FeatureAssemblies` với mọi assembly `<P>.Services.*.dll` và
   so mọi `Add<Feature>Services` có được facade gọi — bỏ sót mốc là gãy CI chứ không nổ lúc chạy.
 - Hosted service nằm ở project riêng `<P>.BackgroundServices` (đứng trên facade vì một service nền hay
-  chạm nhiều feature cùng lúc) — **KHÔNG** đặt trong facade, trong `Services.<Feature>` hay trong host Api.
+  chạm nhiều feature cùng lúc) — **KHÔNG** đặt trong facade, trong `Services.Implements.<Area>` hay trong host Api.
   Feature chỉ giữ phần việc (`UsageOutboxFlusher` đăng ký `AddScoped` ở feature), cái đồng hồ gọi nó
   (`UsageOutboxBackgroundService`) nằm ở project nền — feature không tham chiếu ngược lên được.
   - Đăng ký: `AddHostedService<>` viết ở host (`Add<App>Services`), đặt NGAY CẠNH singleton/scoped mà
@@ -663,7 +675,7 @@ Namespace theo kind trong feature (`Interfaces/`, `Models/`, `Enums/`, `Extensio
    `Repositories/Mappings/<X>Mapping.cs` → `Repositories/<X>Repository.cs` → `AddScoped` ở `Add<App>Services`.
 6. `tests/<P>.Testing/Fakes/InMemory<App>Db.cs` thêm `List<<X>Dbo>`;
    `Fakes/Repositories/InMemory<X>Repository.cs` (mô phỏng đúng bộ lọc xoá mềm và cách map ra VM của bản thật).
-7. `Services.<Feature>/<Feature>/Commands/<Verb><X>Command.cs` + validator;
+7. `Services.Implements.<Area>/<Feature>/Commands/<Verb><X>Command.cs` + validator;
    `Interfaces/I<X>Service.cs`; `<X>Service.cs`; đăng ký ở `Add<Feature>Services`. Feature mới hoàn toàn:
    thêm project + `AssemblyMarker` + mốc trong `FeatureAssemblies` + lời gọi trong `AddApplicationServices`.
 8. `tests/<P>.Tests/Services/Db/<X>ServiceTests.cs` với `InMemory<App>Db`.

@@ -38,8 +38,13 @@
   - `interface` → `<Feature>.Interfaces`
   - `enum` → `<Feature>.Enums`
   - class dữ liệu/POCO + `struct` dữ liệu → `<Feature>.Models`
-  - class tiện ích/utility dùng chung thật sự (helper) → `<Feature>.Helpers`; class chứa **extension methods** → `<Feature>.Extensions`. Ví dụ `Native.Helpers.AddressHelper`, `Demo.CommandHelpers.Extensions.ConnectSourceExtensions`. CHỈ áp cho helper/extension chung — đừng gom mọi `static class` (P/Invoke binding, parser lõi, service, runner... KHÔNG phải helper).
-  - phần còn lại (service/engine class, `delegate`, P/Invoke, parser lõi, runner, options/config có hành vi) **giữ ở namespace feature gốc**
+  - class options/cấu hình (`*Options`, bind từ config) → `<Feature>.Options`
+  - `static class` chứa hàm thuần hoặc extension method (helper, `*Rules`, `*Extensions`) → `<Feature>.Helpers`, gom chung một chỗ (không tách riêng `Extensions`). Ví dụ `Auth.Helpers.PasswordRules`, `Auth.Helpers.SetPasswordTokenProviderExtensions`. Không gom static class là phần lõi có vai trò riêng (P/Invoke binding, parser lõi, seeder, entry point).
+  - phần còn lại (service/engine class, `delegate`, P/Invoke, parser lõi, runner, store) **giữ ở namespace feature gốc**; nhóm class cùng họ (vd nhiều class kế thừa chung một lớp gốc) được gom thêm thư mục con riêng theo vai trò (vd `CodeStores/`).
+  - **Thư mục = namespace**: mỗi thư mục con trên là một sub-namespace thật, không chỉ để xếp file.
+  - **Tách cả khi chỉ có 1 file**: feature có đúng một interface vẫn đặt vào `Interfaces/`, để vị trí file đoán được.
+  - Project vốn đã chia theo kind (project chỉ chứa entity, enum, view model) và thư mục sinh tự động (`Migrations/`) thì không áp.
+  - **Why**: (2026-12-09) user muốn thư mục feature không lẫn interface, model, options với class xử lý; cách xếp phải giống nhau ở mọi chỗ.
   - Ví dụ: `Pipeline.Interfaces.IPacketMiddleware`, `Redirect.Enums.RedirectProtocol`, `Native.Models.WinDivertAddress`; còn `ProcessRedirector`, `PacketPump`, `WinDivertHandle` ở gốc.
   - Type **nested** đơn giản (struct marshalling/POCO nhỏ) để chung file class cha cũng được; nếu **phức tạp** (có logic/nhiều thành viên) thì tách ra file riêng tên `<ClassCha>.<TypeBenTrong>.cs`, class cha khai báo `partial`.
   - File có nhiều kind → tách thành nhiều file (mỗi file 1 namespace, file-scoped namespace).
