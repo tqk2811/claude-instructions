@@ -8,6 +8,7 @@
   - **Why**: phần giống nhau nằm rải rác nhiều nơi thì khó quản lý; comment giữ lại quyết định để lần sau không đề xuất lại.
 - `Quy tắc thư mục src`: project MỚI đặt toàn bộ code và hệ thống build (module, `gradlew`/`settings.gradle.kts`/`gradle/`, `.sln`/`.csproj`, `package.json`…) trong thư mục `src/` ở gốc repo; gốc repo chỉ giữ `docs/`, `README.md`, `.gitignore`, `.gitattributes`, CI (`.github/`) và file cấu hình repo. Project cũ có cấu trúc khác thì HỎI trước khi dời.
   - **Why**: (2026-11-25) user muốn gốc repo gọn, tách code khỏi tài liệu.
+- `Quy tắc giữ trạng thái khi F5`: web app giữ trạng thái xem trang trong URL hết mức có thể (trang, tab, lọc, tìm, sắp xếp, mục đang mở…), F5/Back/gửi link vẫn ra đúng màn đó; chi tiết ở `web.md`.
 - **Python trên Windows chạy bằng `py`** (py launcher), vd `py - "$f" <<'EOF'`, `py -I script.py`. `python`/`python3` không có trong PATH; lỡ gặp `python: command not found` thì chạy lại bằng `py`, không bỏ sang cách khác. Chi tiết ở `Experiences/Python.md`.
 
 ## File rule cần đọc trước
@@ -25,7 +26,8 @@ Gặp đúng tình huống thì đọc file tương ứng TRƯỚC khi làm. M�
 | Tạo/sửa/commit file trong repo `~/.claude` | `~/.claude/claude-repo.md` |
 | Code C# (.cs/.csproj/.sln) | `~/.claude/csharp.md` |
 | Entity Framework Core (migration, `migrationBuilder.Sql`, raw SQL, `DbContext`, `dotnet ef migrations script`) | `~/.claude/database-EF.md` |
-| Giao diện người dùng ở mọi nền tảng (WPF/WinForms/web/mobile: grid, list, table, cuộn, phím tắt…) | `~/.claude/ui-ux.md` |
+| Giao diện người dùng ở mọi nền tảng (WPF/WinForms/web/mobile: grid, list, table, cuộn, phím tắt) | `~/.claude/ui-ux.md` |
+| Giao diện web chạy trong trình duyệt (phân trang, tab, bộ lọc, tìm kiếm, trạng thái trên URL, `history.pushState`) | `~/.claude/web.md` |
 | Project ASP.NET (.cshtml/Razor/wwwroot/Startup/Program.cs ASP) | `~/.claude/asp.md` |
 | Deploy ASP.NET lên IIS, script cấu hình IIS (app pool, site, `WebAdministration`) | `~/.claude/asp-iis.md` |
 | ASP.NET: dựng project mới; thêm project/tầng/bảng/entity/repository/service/controller/trang Razor/client typed/tài nguyên i18n; refactor lớn hoặc tạo mới trong project cũ | `~/.claude/asp-architecture.md` (xem `Quy tắc kiến trúc ASP`) |
