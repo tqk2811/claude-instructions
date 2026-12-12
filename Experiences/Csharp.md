@@ -1253,4 +1253,6 @@ Ví dụ dính bẫy: gán `StartupUri = null` trong `OnStartup` để chặn t�
 
 ## `record` không được có member tên `Clone` (CS8859)
 
-- Viết `public VariableDefinition Clone()` trong một `record` ⇒ lỗi `CS8859: Members named 'Clone' are disallowed in records` (compiler tự sinh `<Clone>$` cho `with`). Class thường thì được. Cần bản sao sâu cho record thì đặt tên khác (`DeepCopy()`), thân dùng `this with { Prop = Prop?.DeepClone() }`.
+- Viết `public VariableDefinition Clone()` trong một `record` ⇒ lỗi `CS8859: Members named 'Clone' are disallowed in records` (compiler tự sinh `<Clone>$` cho `with`). Class thường thì được. Cần bản sao sâu cho record thì đặt tên khác (`DeepCopy()`), thân dùng `this with { Prop = Prop?.DeepClone() }`.
+
+- **`-p:PublishProfile=<tên có dấu chấm>` (vd profile đặt theo IP `1.2.3.4_IISProfile`) làm MSBuild KHÔNG deploy mà vẫn exit 0**: SDK coi phần sau dấu chấm cuối là đuôi file nên không ghép `.pubxml`, chỉ báo warning `NETSDK1198 A publish profile with the name ... was not found`, build xong rồi thôi. Gọi warm-up sau đó vẫn 200 vì bản CŨ đang chạy. Cách làm: truyền thêm `-p:PublishProfileFullPath=<đường dẫn đầy đủ .pubxml>`; script deploy nên coi `NETSDK1198` trong log là lỗi, và kiểm bản mới bằng một route chỉ có ở bản mới (hoặc dòng `Publish Succeeded.`). (2026-12-13)
