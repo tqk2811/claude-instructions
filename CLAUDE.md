@@ -3,6 +3,7 @@
 - Luôn trả lời bằng tiếng Việt.
 - Khi không chắc chắn về yêu cầu, hỏi lại thay vì đoán.
 - Thay đổi lớn luôn lên kế hoạch và xem xét các vấn đề trước khi code.
+- `Quy tắc mô tả thay đổi DB`: kế hoạch có đụng database thì mô tả rõ cho user TRƯỚC khi code: bảng thêm/sửa/xoá, từng cột (tên, kiểu, null, mặc định), khoá chính/ngoại, index/unique, ràng buộc, dữ liệu cũ xử lý ra sao (migrate/backfill). Project mới tạo thì dẫn link file thiết kế DB thay vì liệt kê.
 - Tên biến/hàm/class trong code luôn dùng tiếng Anh.
 - `Quy tắc gom phần giống nhau`: thấy nhiều bảng/class có cùng một nhóm cột hoặc chức năng giống nhau (vd nhiều bảng đều có cột nội dung soạn thảo HTML + Markdown + bảng tệp đi kèm) thì HỎI user có tách nhóm đó ra thành bảng/thành phần dùng chung không, không tự quyết. User không đồng ý tách thì ghi comment ngắn tại chỗ trong code (vd ở entity/configuration) nói rằng đã cân nhắc gom chung và user chọn giữ riêng, kèm lý do nếu có.
   - **Why**: phần giống nhau nằm rải rác nhiều nơi thì khó quản lý; comment giữ lại quyết định để lần sau không đề xuất lại.
