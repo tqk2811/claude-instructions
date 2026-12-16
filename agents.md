@@ -54,7 +54,7 @@ Phiên chính giữ vai **điều phối** (kế hoạch, quyết định, kết
 Agent không thấy lịch sử phiên, nên brief phải có:
 
 - Mục tiêu, path tuyệt đối + dòng, quyết định đã chốt, file rule cần đọc.
-- Luật cấm: không tạo subagent con (`Agent`, `Workflow`, fork), không tạo cron.
+- Luật cấm: không tạo subagent con (`Agent`, `Workflow`, fork). Được tạo cron riêng cho việc của mình (theo mục "Cron" bên dưới).
 - **Trả về gọn**: không dán nguyên file/log, chỉ trả kết luận, path + dòng, lỗi chính, việc còn treo.
 - Agent chạy lệnh dài thì dặn luật **lọc nhưng không mất log** (mục dưới).
 - Agent sửa code thì dặn `Quy tắc line ending` trong `~/.claude/CLAUDE.md`.
@@ -85,12 +85,13 @@ Agent không thấy lịch sử phiên, nên brief phải có:
 - Server claude-usage không kết nối được thì thử gọi lại một lần; vẫn lỗi thì chạy dè dặt (ít agent, ưu tiên `sonnet`) và báo user.
 - **Why**: (2026-11-25) user muốn việc chạy qua đêm không bị cạn token giữa chừng, bỏ dở các nhánh chưa merge.
 
-### Cron (chỉ phiên chính đặt)
+### Cron
 
 - **Giữ cache khi chạy lâu**: việc dài (agent/lệnh chạy nền lâu, kế hoạch nhiều đợt chạy liên tục) thì kiểm `CronList` xem đã có cron job mỗi 30 phút giữ prompt cache sống chưa; chưa có thì tạo (`CronCreate`, `recurring: true`, prompt ngắn kiểu "kiểm agent đang chạy đã báo chưa; chưa thì chỉ trả lời một dòng 'vẫn chạy'").
   - Sau khi ngữ cảnh bị compact, việc ĐẦU TIÊN là kiểm lại cron này (job chỉ sống trong phiên, tự hết hạn sau 7 ngày).
   - Việc dài đã xong thì xoá cron (`CronDelete`).
   - KHÔNG ghi trạng thái cron (job ID, "đã đặt cron") vào memory hay file nào: luôn hỏi `CronList` mới biết thật.
+- **Subagent tự đặt cron**: subagent được tạo cron riêng phục vụ việc của chính nó (vd giữ cache khi chờ lệnh nền dài, canh tiến trình). Chỉ quản lý cron do nó tạo: KHÔNG sửa/xoá cron của phiên chính hay agent khác; xong việc (kể cả khi báo lỗi dừng sớm) phải `CronDelete` cron của mình trước khi trả kết quả, và ghi trong báo cáo đã tạo/xoá cron nào.
   - **Why**: prompt cache hết hạn khi phiên đứng yên chờ agent nền lâu; lượt kế tiếp phải ghi lại cả lịch sử, phiên dài tốn vài USD mỗi lần.
 - **Canh CLI agent chạy nền**: khi giao việc cho một CLI agent bên ngoài (Gemini CLI, Codex/OpenAI CLI, Deep Code…) chạy nền, NGAY sau khi dispatch đặt thêm cron job/loop định kỳ (vd 10 phút, `CronCreate` hoặc `Monitor`) kiểm có file nào được sửa không (`git status`/mtime worktree, log của CLI). Hai lượt liên tiếp không đổi thì coi là kẹt: báo user, dừng tiến trình hoặc chuyển việc sang agent khác, không ngồi chờ hết timeout. Task xong thì xoá cron.
   - **Why**: CLI agent có thể đứng im (vd chờ hộp hỏi quyền không ai trả lời) tới hết timeout mà không sửa gì, log trống; user phải tự phát hiện.
