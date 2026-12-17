@@ -141,6 +141,10 @@ public sealed class ProductDbo
   ô nhập; **Configuration KHÔNG gọi `HasMaxLength`** nữa, không thì hai nơi lệch. Trần riêng của ô nhập
   ngắn hơn cột thì dùng attribute riêng (`[InputMaxLength]`).
 - Không logic nghiệp vụ trong entity (một `GetUri()` thuần tính toán thì được).
+- `Quy tắc thứ tự entity`: thuộc tính quan hệ (navigation: tham chiếu `XxxDbo?` và `ICollection<XxxDbo>`) dồn hết xuống nhóm
+  `// Quan hệ` ở CUỐI class, tham chiếu đơn trước, collection sau. Cột khoá ngoại (`XxxId`) ở lại chỗ cũ theo nhóm nghĩa của nó, kèm
+  comment; comment chỉ nói về quan hệ thì đi theo quan hệ xuống cuối. Áp cả cho project cũ khi chạm entity.
+  - **Why**: (2026-12-17) quan hệ nằm xen giữa các cột làm khó nhìn ra class có những cột nào.
 - Trạng thái dùng enum ở `Database.Enums` (enum lưu DB tách khỏi `Shared`, xem bảng tầng); nếu lưu chuỗi mã dây thì `HasConversion` ở Configuration.
 
 ### 4.2 Configuration, DbContext, migration (`<P>.Database.<Provider>`)
