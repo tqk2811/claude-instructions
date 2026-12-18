@@ -568,6 +568,26 @@ wwwroot/
   `StringEnumConverter` + resolver riêng). JSON của bên thứ ba tự khai settings riêng — không dùng chung.
 - Web nhúng JSON vào trang: `PageJson.Embed(value)` (đi qua cùng settings), không `JsonConvert.SerializeObject` trần.
 
+### 4.11 Lưu tệp upload tập trung
+
+- Mọi tệp upload (ảnh, đính kèm…) ghi vào MỘT bảng tệp chung (vd `StoredFiles`); bảng nghiệp vụ không tự
+  giữ tên/đường dẫn/loại/kích thước tệp mà chỉ có FK `FileId` trỏ sang (unique nếu một tệp chỉ gắn một chỗ).
+- Bảng tệp: `Id`, `RelativePath` (unique), `OriginalFileName`, `ContentType`, `Size`, `CreatedAt`,
+  `CreatedByUserId` (null được).
+- Thư mục gốc chỉ nằm trong appsettings (vd `FileStorage:RootPath`); DB chỉ lưu đường dẫn TƯƠNG ĐỐI từ thư
+  mục gốc (dấu `/`), KHÔNG lưu đường dẫn tuyệt đối hay URL → đổi ổ/máy/deploy chỉ sửa cấu hình.
+- Tệp trên đĩa lưu PHẲNG: tên tệp = `Id` của dòng trong bảng tệp, KHÔNG kèm đuôi; tên gốc và content type
+  lấy từ DB khi trả về (`Content-Disposition` dùng `OriginalFileName`).
+- Một service dùng chung (tầng Platform) lo ghi/đọc/xoá: resolve đường dẫn phải nằm trong thư mục gốc (chặn
+  traversal), ghi tạm rồi đổi tên, DB lỗi thì xoá tệp vừa ghi. Thư mục ngoài `wwwroot`, không phục vụ static;
+  xem tệp qua action có kiểm quyền.
+- Job dọn tệp mồ côi chạy nền định kỳ: dòng bảng tệp không còn bảng nghiệp vụ nào trỏ tới (kiểm MỌI FK tới
+  bảng tệp, gom danh sách nguồn tham chiếu ở một chỗ để thêm bảng mới không bị sót) và `CreatedAt` đã quá
+  24 giờ thì xoá tệp trên đĩa rồi xoá dòng. Khoảng 24 giờ để tệp vừa upload chưa kịp gắn không bị xoá oan.
+- Sao lưu DB phải kèm nén thư mục gốc tệp, vì dump DB không chứa tệp.
+- **Why**: (2026-12-18) user chốt: mỗi tính năng tự lưu tệp theo kiểu riêng thì khó dọn, khó sao lưu, khó
+  chuyển máy; tên tệp = Id không đuôi tránh mọi rủi ro từ tên/đuôi do người dùng gửi.
+
 ---
 
 ## 5. Đa ngôn ngữ (i18n) — project `<P>.Resources`
