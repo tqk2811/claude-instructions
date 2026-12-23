@@ -28,7 +28,7 @@ Gặp đúng tình huống thì đọc file tương ứng TRƯỚC khi làm. M�
 | Code C# (.cs/.csproj/.sln) | `~/.claude/csharp.md` |
 | Entity Framework Core (migration, `migrationBuilder.Sql`, raw SQL, `DbContext`, `dotnet ef migrations script`) | `~/.claude/database-EF.md` |
 | Giao diện người dùng ở mọi nền tảng (WPF/WinForms/web/mobile: grid, list, table, cuộn, phím tắt) | `~/.claude/ui-ux.md` |
-| Giao diện web chạy trong trình duyệt (phân trang, tab, bộ lọc, tìm kiếm, trạng thái trên URL, `history.pushState`, khung trang: cột nav/sidebar, header) | `~/.claude/web.md` |
+| Giao diện web chạy trong trình duyệt (phân trang, tab, bộ lọc, tìm kiếm, trạng thái trên URL, `history.pushState`, khung trang: cột nav/sidebar, header, hộp xác nhận/thông báo: `confirm`, `alert`, `<dialog>`) | `~/.claude/web.md` |
 | Project ASP.NET (.cshtml/Razor/wwwroot/Startup/Program.cs ASP) | `~/.claude/asp.md` |
 | Deploy ASP.NET lên IIS, script cấu hình IIS (app pool, site, `WebAdministration`) | `~/.claude/asp-iis.md` |
 | ASP.NET: dựng project mới; thêm project/tầng/bảng/entity/repository/service/controller/trang Razor/client typed/tài nguyên i18n; refactor lớn hoặc tạo mới trong project cũ | `~/.claude/asp-architecture.md` (xem `Quy tắc kiến trúc ASP`) |

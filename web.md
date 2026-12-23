@@ -33,3 +33,16 @@ Chỉ áp cho giao diện chạy trong trình duyệt (mọi framework web). Quy
 - Khi cột nav bị ẩn hẳn (thu gọn kiểu ẩn, điện thoại) thì brand hiện lại ở header.
 - Trang không có cột nav (trang chủ công khai, đăng nhập) giữ header trải hết bề ngang.
 - **Why**: (2026-12-23) user chốt bố cục này và muốn áp cho mọi web.
+
+## Hộp xác nhận, thông báo: dựng bằng HTML/CSS, không dùng popup của trình duyệt
+
+- KHÔNG gọi `window.confirm`, `alert`, `prompt`. Hỏi lại thì dùng thẻ `<dialog>` + `showModal()` (có sẵn Esc, giữ focus bên trong,
+  nền mờ); lỗi và thông báo thì hiện ngay trong form hoặc trong hộp đang mở.
+- Phải hỏi lại trước khi: đăng xuất; xoá, khoá, cấp lại mật khẩu và mọi thao tác khó hoặc không lấy lại được.
+- Cả web dùng CHUNG một hộp hỏi lại: form khai câu hỏi bằng thuộc tính (vd `data-confirm="..."`), một chỗ JS duy nhất đọc và mở hộp.
+  KHÔNG để JS riêng của trang bắt thêm lần nữa (sẽ hỏi hai lần).
+- Tiêu đề và nút đồng ý ghi đúng tên việc ("Khoá doanh nghiệp"), không ghi "OK"/"Có"; việc nguy hiểm thì nút màu đỏ và focus sẵn ở nút Huỷ.
+- Đóng được bằng nút Huỷ, Esc, bấm nền mờ; đóng kiểu nào cũng là KHÔNG làm. Dùng lại một `<dialog>` thì xoá `returnValue` trước khi mở:
+  đóng bằng Esc giữ nguyên giá trị của lần trước, lần sau bấm Esc sẽ bị hiểu là đồng ý.
+- Trang tự tải lại theo chu kỳ thì hoãn khi có `dialog[open]` (`window.confirm` chặn được timer, `<dialog>` thì không).
+- **Why**: (2026-12-23) user yêu cầu đổi hết popup của trình duyệt sang hộp HTML và áp cho mọi web.
