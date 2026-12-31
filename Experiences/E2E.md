@@ -51,3 +51,11 @@ headless (Playwright/Selenium), chạy bằng xUnit. Bộ ~150 bài chạy tuầ
   hiện được thì giữ artifact của lượt hỏng và ghi Backlog.
 - Bài timeout điều hướng chỉ lúc máy tải nặng thì giảm số shard trước khi đụng code.
 - Ghi cách chạy (lệnh mẫu, tham số) vào tài liệu test của repo.
+
+## Bẫy của Playwright
+
+- `Page.WaitForFunctionAsync` với hàm JS `async` KHÔNG chờ promise: promise là giá trị truthy nên lời chờ qua ngay,
+  bài test tưởng có kiểm mà không kiểm gì. Cần chờ thứ bất đồng bộ (OPFS, IndexedDB…) thì lặp `EvaluateAsync` (có chờ
+  promise) tới khi ra kết quả đúng hoặc hết giờ.
+- Trang có service worker thì request có thể đi qua nó và không chạm `Page.RouteAsync`, lỗi giả không chặn được gì và bài
+  đỏ chập chờn. Dùng `Context.RouteAsync`.
