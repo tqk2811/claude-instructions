@@ -473,3 +473,10 @@ Hộp xác nhận kiểu `xacNhan(text) -> Promise<bool>` dựng trên MỘT `bo
 
 - Kiểm "đang đóng" bằng `classList.contains("show")` hay `style.display === "block"` KHÔNG tin được (log thực tế: nhánh chờ không chạy). Tự giữ cờ: `hide.bs.modal` -> true, `hidden.bs.modal` -> false; cờ bật thì chờ `hidden` (once) rồi `setTimeout(0)` mới hỏi.
 - Chỉ lộ khi máy chủ trả nhanh hơn hiệu ứng fade (test E2E chạy cả lớp đỏ, chạy riêng một bài lại xanh). Gỡ bằng cách ghi log sự kiện `show/shown/hide/hidden.bs.modal` + click vào `window.__log` rồi đọc ra từ test.
+
+## `CustomEvent` mặc định không nổi bọt: nghe ở `document` thì không bao giờ nhận được
+
+`form.dispatchEvent(new CustomEvent('app:result', { detail }))` chỉ tới listener gắn trên chính `form`. Listener gắn ở `document` im lặng không chạy, không có lỗi nào trong console, nên phần giao diện phụ thuộc nó "không bao giờ hiện" mà không ai biết.
+
+- Phát sự kiện dùng chung thì ghi `{ bubbles: true, detail }`. Không sửa được chỗ phát (nhiều nơi đang nghe) thì nghe ở pha capture: `document.addEventListener(name, handler, true)`.
+- Gặp giao diện không hiện sau khi máy chủ đã trả đúng dữ liệu: tìm chỗ `dispatchEvent` và xem có `bubbles` không trước khi soi phần dựng DOM.
